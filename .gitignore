@@ -37,3 +37,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env*
+
+# taste-skill build state and screenshots
+.taste-skill/
+shots/
+.agents/
+.claude/
+skills-lock.json
