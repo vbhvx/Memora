@@ -1,41 +1,44 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="round" data-ground="sand" data-buttons="solid" data-motion>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Memora: notes app with AI summaries and tasks</title>
-<meta name="description" content="Memora writes a title and summary for each note and turns the action items it finds into tasks. Share by link, restore any version, export to Markdown.">
+<title>Memora: AI notes app that turns notes into tasks</title>
+<meta name="description" content="Write notes in rich text, generate a title and summary in four styles, turn action items into tasks, share by link and restore any saved version.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Memora: notes app with AI summaries and tasks">
-<meta property="og:description" content="Write a note, get a title and summary in one click, and turn its action items into tasks.">
+<meta property="og:title" content="Memora: AI notes app that turns notes into tasks">
+<meta property="og:description" content="Write a note, choose from four summary styles, and send extracted action items straight to your task list.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f7f7f5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="favicon.svg">
+<meta name="theme-color" content="#eef0f3">
 <!-- <link rel="canonical" href="https://[the client's domain]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
 <style>
 :root {
-  --p-bg: #f7f7f5; --p-surface: #ebebe8; --p-ink: #000000; --p-muted: #666662;
-  --p-accent: #d0106f; --p-accent-ink: #ffffff; --p-action: #d0106f; --p-action-ink: #ffffff;
-  --p-inv-bg: #000000; --p-inv-surface: #010101; --p-inv-ink: #f7f7f5; --p-inv-muted: #828280;
-  --p-inv-accent: #d0106f; --p-inv-accent-ink: #ffffff; --p-inv-action: #d0106f; --p-inv-action-ink: #ffffff;
-  --font-display: "Funnel Display", system-ui, sans-serif;
-  --font-text: "Funnel Sans", system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #4e5561;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #a2a6ad;
+  --p-inv-accent: #8ba0ff; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #1f2de6; --p-inv-action-ink: #ffffff;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.042em;
   --ly-scale: 0.98;
 }
 </style>
@@ -46,19 +49,73 @@
 <link rel="stylesheet" href="assets/ui/checklist/fragment.css">
 <link rel="stylesheet" href="assets/ui/search/fragment.css">
 <link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/moments/pinned-chapters/moment.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+<style id="tone-60-30-10">
+  /* 60-30-10: 60% cool paper ground (--p-bg), 30% contrasting surface (--p-surface), ink and obsidian footer,
+     10% electric cobalt (--p-accent) focused on the key headline phrase, primary buttons, links and active cues. */
+  .hl { color: var(--p-accent); }
+  .link { color: var(--p-accent); }
+  .nav__link[aria-current="page"] { color: var(--p-accent); }
+  .footer--dark .hl, .ground-inverse .hl { color: var(--p-inv-accent); }
+  .footer--dark .link, .ground-inverse .link { color: var(--p-inv-ink); }
+  .footer--dark .btn--primary:hover { background: color-mix(in oklab, var(--p-accent) 82%, #ffffff); }
+  :where(.ui) { --u-soft: color-mix(in oklab, var(--u-ink) 68%, var(--u-bg)); }
+</style>
 <style>
   .nav__logo .logo-img { width: 28px; height: 28px; border-radius: 8px; display: block; }
+
+  /* Triptych collage pieces (sized in container query units so desktop & phone scale crisply) */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece {
+    background: #ffffff;
+    color: var(--p-ink);
+    border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent);
+    box-shadow: 0 1px 2px rgb(11 12 14 / .06), 0 20px 44px -22px rgb(11 12 14 / .28);
+  }
+  .pc-note { padding: 4cqw 4.2cqw; display: grid; gap: 2cqw; font: 400 max(13px, 1.95cqw)/1.45 var(--font-text); }
+  .pc-note__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 max(12px, 1.65cqw)/1.2 var(--font-mono); color: var(--p-muted); }
+  .pc-note__title { font: 500 max(15px, 3cqw)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--p-ink); }
+  .pc-note__mark { background: color-mix(in oklab, var(--p-accent) 12%, #ffffff); color: var(--p-accent); padding: .15em .4em; border-radius: 4px; font-weight: 500; }
+  .pc-card { padding: 3cqw 3.4cqw; display: grid; gap: 1.7cqw; font: 400 max(13px, 1.85cqw)/1.35 var(--font-text); }
+  .pc-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pc-card__label { font: 500 max(12px, 1.55cqw)/1.2 var(--font-mono); color: var(--p-muted); }
+  .pc-badge { display: inline-flex; align-items: center; padding: .35cqw 1.3cqw; border-radius: 99px; font: 500 max(12px, 1.5cqw)/1.2 var(--font-text); background: color-mix(in oklab, var(--p-accent) 12%, #ffffff); color: var(--p-accent); white-space: nowrap; }
+  .pc-pills { display: flex; flex-wrap: wrap; gap: 1.1cqw; }
+  .pc-pill { padding: .7cqw 1.6cqw; border-radius: 6px; border: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); font: 500 max(12px, 1.65cqw)/1.2 var(--font-text); color: var(--p-ink); background: var(--p-bg); }
+  .pc-pill.is-on { background: var(--p-accent); border-color: var(--p-accent); color: #ffffff; }
+  .pc-rows { display: grid; gap: 1.2cqw; }
+  .pc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 1.2cqw; border-top: 1px solid color-mix(in oklab, var(--p-ink) 9%, transparent); font-size: max(13px, 1.8cqw); }
+  .pc-row__due { font: 500 max(12px, 1.6cqw)/1.2 var(--font-mono); color: var(--p-muted); white-space: nowrap; }
+  .pc-anchor { padding: 3.2cqw 8.5cqw 3.2cqw 3.6cqw; display: grid; align-content: space-between; gap: 1.4cqw; background: var(--p-inv-bg) !important; color: var(--p-inv-ink) !important; border-color: rgb(255 255 255 / .1) !important; }
+  .pc-anchor .pc-card__label { color: var(--p-inv-muted); }
+  .pc-anchor__title { font: 500 max(15px, 2.55cqw)/1.2 var(--font-display); letter-spacing: -0.02em; color: #ffffff; }
+  .pc-anchor__tag { color: var(--p-inv-accent); font-weight: 500; white-space: nowrap; }
+  .pc-icons { display: flex; align-items: center; gap: 1.8cqw; }
+  .pc-icons img { width: max(22px, 4.4cqw); height: max(22px, 4.4cqw); }
+  @media (max-width: 639px) {
+    .pc-note p:nth-of-type(n+2) { display: none; }
+    .pc-note { padding: 12px 14px; gap: 6px; }
+    .pc-card { padding: 11px 12px; gap: 7px; }
+    .pc-anchor { padding: 12px 46px 12px 14px; gap: 6px; }
+    .pc-anchor .pc-row:nth-of-type(n+2) { display: none; }
+  }
+
+  /* Two-pane app showcase */
   .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
   .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
   .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
   .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  /* Place the Action item margin note in a dedicated right gutter so it never collides with text */
+  .app .ui-doc { width: 100%; padding-right: 224px; height: 100%; }
+  .app .ui-doc__page { border: 0; border-radius: 0; box-shadow: none; padding: 28px 28px 40px; }
+  .app .ui-doc__note { right: 16px; width: 196px; z-index: 2; background: var(--p-bg); border: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); box-shadow: 0 4px 14px -4px rgb(11 12 14 / .12); }
   @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
   @media (max-width: 1023px) {
     .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -72,52 +129,85 @@
     .app.ui { grid-template-rows: minmax(0, 1fr); }
     .app > .app__pane--list { display: none; }
     .app > .app__pane + .app__pane { border-top: 0; }
+    .app .ui-doc { padding-right: 0; }
+    .app .ui-doc__page { padding: 20px 20px 136px; }
+    .app .ui-doc__note { top: auto !important; bottom: 16px; right: 16px; width: 210px; }
   }
-  .ic-files { display: flex; gap: var(--s-3); margin-top: var(--s-4); }
-  .closing .close__word { line-height: 1.02; }
+
+  /* Features 2x2 */
   #features .panel { --p-h: 300px; }
-  @media (max-width: 639px) { #features .panel { --p-h: 180px; } #features .stage { --fade-h: 40px; } #search .ui-search__foot { display: none; } }
-</style>
-<style id="tone-60-30-10">
-/* 60-30-10: the ground (--bg) holds ~60%, ink, surface and the dark band ~30%, the accent ~10%:
-   one headline phrase, the buttons, links, one full accent band and the closing word. */
-.hl { color: var(--p-accent); }
-.footer--dark .hl, .ground-inverse .hl { color: color-mix(in oklab, var(--p-accent) 58%, #fff); background: none; }
-.link { color: var(--p-accent); }
-.ground-brand .link { color: var(--ink); }
-.footer--dark .close__word { color: color-mix(in oklab, var(--p-accent) 58%, #fff); }
-.ground-brand .btn--primary { box-shadow: none; }
-.footer--dark .link, .ground-inverse .link { color: var(--ink); }
+  @media (max-width: 639px) {
+    #features .section-head { margin-bottom: 20px; }
+    #features .card > .panel { margin-top: 16px; }
+    #features .panel { --p-h: 164px; }
+    #features .panel:has(> .dg) { --p-h: 280px; min-height: 280px; }
+    #features .stage { --fade-h: 40px; }
+    #search .ui-search__foot { display: none; }
+    #workflow:not(.is-live) { min-height: 200svh; }
+  }
+
+  /* Pinned-chapters visuals (UI & diagrams on sky lit ground) */
+  .mo-pc__visual--lit {
+    border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .mo-pc__visual--lit > .ui,
+  .mo-pc__visual--lit > .pc-shot { width: 100%; max-width: 500px; }
+  .mo-pc__visual--lit .ui-win__body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .mo-pc__visual--lit .ui-win__main { grid-column: 1 / -1; }
+  .pc-shot {
+    background: #ffffff;
+    border: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent);
+    border-radius: 12px;
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+    box-shadow: 0 1px 2px rgb(11 12 14 / .06), 0 14px 32px -18px rgb(11 12 14 / .24);
+  }
+  .pc-shot__bar { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--p-muted); border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 9%, transparent); padding-bottom: 10px; }
+  .pc-shot__bar strong { color: var(--p-ink); font-weight: 500; }
+  .pc-shot__line { font-size: 16px; line-height: 1.5; color: var(--p-ink); margin: 0; }
+  .pc-shot__chips { display: flex; flex-wrap: wrap; gap: 10px; font: 500 13px/1.3 var(--font-mono); color: var(--p-muted); }
+  .pc-shot__chip { display: inline-flex; align-items: center; gap: 6px; color: var(--p-ink); }
+  .pc-shot__chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in oklab, var(--p-ink) 28%, transparent); }
+  .pc-shot__chip.is-on { color: var(--p-accent); }
+  .pc-shot__chip.is-on::before { background: var(--p-accent); }
+  @media (max-width: 1023px) {
+    .mo-pc__visual.mo-pc__visual--lit { aspect-ratio: auto; min-height: 180px; padding: 16px; }
+  }
+
+  .ic-files { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
 </style>
 </head>
 <body>
 <!-- type: software
-     deal: hero split (--has ui), nav nav-centre, close close-word, footer footer-dark, rhythm surface-pairs, buttons solid, mark: the client's own logo (public/icon.svg), palette card-pastels (off-white ground and one pink accent: a plain paper ground for a writing tool), type funnel, radius round (a consumer app), effect gradient-mesh in the hero frame, one ground for the cards (lit ground plain)
-     moments: line-carries-colour in #history (a new ground, the surface band) -->
+     deal: hero triptych (--has ui), nav nav-centre, footer footer-statement (rendered as obsidian footer--dark.ground-inverse for 60-30-10 split), close close-type, rhythm dark-band/surface-pairs, buttons arrow, mark: client logo (logo.svg), palette cool-grey-cobalt (bg #eef0f3 60%, surface #e2e5ea + obsidian #0b0c0e 30%, cobalt #1f2de6 10%), type schibsted, radius soft, lit ground sky, card grounds fluted-glass (still)
+     moments: pinned-chapters in #workflow (ground-surface) -->
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><img class="logo-img" src="logo.svg" width="28" height="28" alt="">Memora</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#app">Product</a></div>
+      <div class="nav__item"><a class="nav__link" href="#app">Workspace</a></div>
       <div class="nav__item">
         <a class="nav__link" href="#features">Features <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
-              <p class="t-label">AI</p>
-              <a href="#summaries">Summaries<span>Four styles per note</span></a>
-              <a href="#actions">Action items<span>Found and turned into tasks</span></a>
+              <p class="t-label">AI workspace</p>
+              <a href="#summaries">Summary styles<span>Four formats per note</span></a>
+              <a href="#actions">Note to tasks<span>Title, summary and actions</span></a>
             </div>
             <div class="menu-col span-3">
-              <p class="t-label">Notebook</p>
-              <a href="#search">Search<span>Every note at once</span></a>
-              <a href="#sharing">Sharing<span>View, comment or edit</span></a>
+              <p class="t-label">Organization</p>
+              <a href="#search">Command search<span>Jump with Ctrl or Cmd+K</span></a>
+              <a href="#sharing">Link sharing<span>View, comment or edit</span></a>
             </div>
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#history">Versions</a></div>
+      <div class="nav__item"><a class="nav__link" href="#workflow">Workflow</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
@@ -131,57 +221,91 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+  <section class="hero hero--triptych bg-topglow" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="hero__text span-5">
-        <h1 id="hero-h">Notes app that turns notes <span class="hl">into tasks</span></h1>
-        <p class="hero__lead">Write a note, get a title and a summary in one click, and send the action items it finds to your task list. Summaries come in 4 styles.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="/sign-up">Start taking notes<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#app">See the app</a></div>
+      <div class="span-3">
+        <h1 id="hero-h">AI notes app that <span class="hl">finds tasks</span></h1>
+        <p class="hero__lead">Write a note, pick from 4 summary styles, and turn every action item into a tracked task.</p>
       </div>
-      <div class="hero__media frame frame--split span-6 start-7" data-visual data-fx="gradient-mesh" data-fx-seed="11" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"drift":0}' role="img" aria-label="Memora's task list showing tasks taken from notes, with a notice that three action items were found">
-        <div class="stage stage--fade-br">
-          <div class="at-corner to-edge wide" style="--ax:40px;--ay:48px;--w:640px" data-ui-loop>
-            <div class="ui ui-panel ui-win" data-ui="window" data-open="Open" data-work="Doing" data-done="Done">
-              <div class="ui-win__bar">
-                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="14 14 36 36"><path d="M32 15C32 23 25 30 17 32c8 2 15 9 15 17 0-8 7-15 15-17-8-2-15-9-15-17z"/></svg>Tasks <i>/</i> <b>All</b></span>
-                <span class="ui-spacer"></span>
-                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
-              </div>
-              <div class="ui-win__body">
-                <nav class="ui-win__side" aria-hidden="true">
-                  <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>All tasks<em>12</em></span>
-                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Today<em>3</em></span>
-                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Done</span>
-                  <span class="ui-win__label">Notes</span>
-                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Q3 planning</span>
-                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Hiring sync</span>
-                </nav>
-                <div class="ui-win__main">
-                  <div class="ui-win__cols" aria-hidden="true"><span>Note</span><span>Task</span><span>Status</span><span>Due</span></div>
-                  <ul class="ui-win__rows">
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QP</span><span class="ui-win__who">Q3 planning</span><span class="ui-win__sub">Send the budget to Ilse</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">Fri</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">QP</span><span class="ui-win__who">Q3 planning</span><span class="ui-win__sub">Book the offsite venue</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">Mon</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">HS</span><span class="ui-win__who">Hiring sync</span><span class="ui-win__sub">Post the designer role</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">Tue</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">HS</span><span class="ui-win__who">Hiring sync</span><span class="ui-win__sub">Reply to two candidates</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">Mon</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RL</span><span class="ui-win__who">Reading list</span><span class="ui-win__sub">Order the two books</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">Sun</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">WR</span><span class="ui-win__who">Weekly review</span><span class="ui-win__sub">Archive old project notes</span><span class="ui-win__st is-done" data-st>Done</span><span class="ui-win__age">Sat</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TL</span><span class="ui-win__who">Trip to Lisbon</span><span class="ui-win__sub">Book the airport transfer</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">Thu</span></li>
-                  </ul>
-                </div>
-              </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="Three views of Memora: a note turning into four summary styles, extracted action items in Tasks, and saved versions with share links">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece pc-note" style="left: 2%; top: 3%; width: 55%">
+            <div class="pc-note__meta"><span>Work / Q3</span><span>Saved</span></div>
+            <div class="pc-note__title">Q3 planning meeting</div>
+            <p style="margin:0">The offsite is confirmed for October. <span class="pc-note__mark">Send the budget to Ilse by Friday</span> before booking travel.</p>
+            <p style="margin:0;color:var(--p-muted)">Hiring: post the designer role this week and confirm the venue shortlist.</p>
+          </div>
+          <div class="ly-piece pc-card" style="left: 55%; top: 24%; width: 42%">
+            <div class="pc-card__head"><span class="pc-card__label">Summary</span><span class="pc-badge">Title ready</span></div>
+            <div class="pc-pills">
+              <span class="pc-pill is-on">Executive</span>
+              <span class="pc-pill">Bullets</span>
+              <span class="pc-pill">Action plan</span>
+              <span class="pc-pill">TL;DR</span>
             </div>
           </div>
-          <div class="at-over" style="--bx:24px;--by:24px">
-            <div class="ui ui-notify" data-ui="notify">
-              <ul class="ui-notify__list" data-notify-list>
-                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">3 action items found<time>now</time></span><span class="ui-note__body">In &ldquo;Q3 planning meeting&rdquo;</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Add</span></li>
-                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Summary ready<time>1m</time></span><span class="ui-note__body">Bullets, 5 key points</span></span></li>
-                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8h10M8 3v10"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Title suggested<time>1m</time></span><span class="ui-note__body">Q3 planning meeting</span></span></li>
-              </ul>
+          <div class="ly-piece pc-anchor" style="left: 34%; top: 56%; width: 62%; height: 40%">
+            <div class="pc-card__head"><span class="pc-card__label">Tasks extracted</span><span class="pc-anchor__tag">3 items</span></div>
+            <div class="pc-anchor__title">Ready to add to Tasks</div>
+            <div class="pc-rows">
+              <div class="pc-row"><span>Send the budget to Ilse</span><span class="pc-row__due" style="color:var(--p-inv-muted)">Fri</span></div>
+              <div class="pc-row"><span>Book the offsite venue</span><span class="pc-row__due" style="color:var(--p-inv-muted)">Mon</span></div>
             </div>
           </div>
         </div>
+
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece pc-card" style="left: 2%; top: 5%; width: 62%">
+            <div class="pc-card__head"><span class="pc-card__label">Tasks / Today</span><span class="pc-badge">3 open</span></div>
+            <div class="pc-rows">
+              <div class="pc-row"><span>Send the budget to Ilse</span><span class="pc-row__due">Fri</span></div>
+              <div class="pc-row"><span>Book the offsite venue</span><span class="pc-row__due">Mon</span></div>
+              <div class="pc-row"><span>Post the designer role</span><span class="pc-row__due">Tue</span></div>
+              <div class="pc-row"><span>Reply to two candidates</span><span class="pc-row__due">Done</span></div>
+            </div>
+          </div>
+          <div class="ly-piece pc-card" style="left: 54%; top: 24%; width: 43%">
+            <div class="pc-card__head"><span class="pc-card__label">Quick capture</span><span class="pc-badge">&#8984;&#8679;N</span></div>
+            <div style="font-weight:500">Ask legal about four-day week</div>
+          </div>
+          <div class="ly-piece pc-anchor" style="left: 36%; top: 56%; width: 60%; height: 40%">
+            <div class="pc-card__head"><span class="pc-card__label">Action item</span><span class="pc-anchor__tag">94% match</span></div>
+            <div class="pc-anchor__title">Send the budget to Ilse</div>
+            <div class="pc-rows">
+              <div class="pc-row"><span>Source: Q3 planning meeting</span><span class="pc-row__due" style="color:var(--p-inv-muted)">Due Fri</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece pc-card" style="left: 2%; top: 5%; width: 60%">
+            <div class="pc-card__head"><span class="pc-card__label">Revision history</span><span class="pc-badge">Version 9</span></div>
+            <div class="pc-rows">
+              <div class="pc-row"><span>Version 9 &middot; Budget deadline</span><span class="pc-row__due">now</span></div>
+              <div class="pc-row"><span>Version 8 &middot; Updated title</span><span class="pc-row__due">2h</span></div>
+              <div class="pc-row"><span>Version 7 &middot; Hiring notes</span><span class="pc-row__due">1d</span></div>
+            </div>
+          </div>
+          <div class="ly-piece pc-card" style="left: 53%; top: 20%; width: 44%">
+            <div class="pc-card__head"><span class="pc-card__label">Shared link</span><span class="pc-badge">Expires Fri</span></div>
+            <div style="font-weight:500">View, comment or edit access</div>
+          </div>
+          <div class="ly-piece pc-anchor" style="left: 36%; top: 56%; width: 60%; height: 40%">
+            <div class="pc-card__head"><span class="pc-card__label">Export formats</span><span class="pc-anchor__tag">4 formats</span></div>
+            <div class="pc-icons">
+              <img src="assets/icons/md.svg" width="28" height="28" alt="">
+              <img src="assets/icons/html.svg" width="28" height="28" alt="">
+              <img src="assets/icons/json.svg" width="28" height="28" alt="">
+              <img src="assets/icons/txt.svg" width="28" height="28" alt="">
+            </div>
+            <div class="pc-rows">
+              <div class="pc-row"><span>Markdown, HTML, JSON, plain text</span><span class="pc-row__due" style="color:var(--p-inv-muted)">1 click</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta">
+        <a class="btn btn--primary" href="/sign-up">Start taking notes</a>
       </div>
     </div></div>
   </section>
@@ -189,13 +313,13 @@
   <section class="section" id="app" aria-labelledby="app-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="app-h" class="span-5">Notes, summaries and tasks in one window</h2>
+        <h2 id="app-h" class="span-5">Workspace in one window. <span class="muted">Notes, summaries and tasks.</span></h2>
         <div class="span-6 start-7 stack-4">
-          <p>Open a note, read its summary and tick off the tasks it produced without leaving the page. Folders, tags and search sit in the sidebar.</p>
-          <a class="link" href="#features">See what the AI does</a>
+          <p>Open a note, generate a summary in one click, and check off extracted tasks without leaving the page. Folders, tags and search stay beside you.</p>
+          <a class="link" href="#features">Explore features</a>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="Memora's notes list beside the open note Q3 planning meeting, with an action item marked in the text" data-ui-pause-host>
+      <div class="ui app fill" role="img" aria-label="Memora workspace showing the notes list beside the open Q3 planning meeting note and an extracted action item card" data-ui-pause-host>
         <div class="app__pane app__pane--list">
           <div class="ui ui-panel ui-win" data-ui="window" data-open="Draft" data-work="Writing" data-done="Summarized">
             <div class="ui-win__bar">
@@ -223,27 +347,21 @@
                   <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">WR</span><span class="ui-win__who">Weekly review</span><span class="ui-win__sub">Archive old project notes</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">3h</span></li>
                   <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TL</span><span class="ui-win__who">Trip to Lisbon</span><span class="ui-win__sub">Flights, hotel, day trips</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">1d</span></li>
                   <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CC</span><span class="ui-win__who">Customer calls</span><span class="ui-win__sub">Three themes from May</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">1d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">RF</span><span class="ui-win__who">Recipe: focaccia</span><span class="ui-win__sub">Overnight dough, 75% water</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">2d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">IN</span><span class="ui-win__who">Interview notes</span><span class="ui-win__sub">Questions for round two</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">3d</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">IN</span><span class="ui-win__who">Interview notes</span><span class="ui-win__sub">Questions for round two</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">2d</span></li>
                   <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">OK</span><span class="ui-win__who">OKR draft</span><span class="ui-win__sub">Three objectives for Q4</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">4d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">BN</span><span class="ui-win__who">Book notes</span><span class="ui-win__sub">Chapters four to six</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">5d</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MN</span><span class="ui-win__who">Meeting notes</span><span class="ui-win__sub">Roadmap review</span><span class="ui-win__st is-done" data-st>Summarized</span><span class="ui-win__age">6d</span></li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
-        <div class="app__pane app__pane--open" data-ui-loop>
+        <div class="app__pane app__pane--open" data-ui-still>
           <div class="ui ui-doc" data-ui="doc">
             <article class="ui-doc__page">
-              <div class="ui-doc__label">Q3 planning meeting, Work</div>
+              <div class="ui-doc__label">Q3 planning meeting &middot; Work</div>
               <div class="ui-doc__title">Next steps</div>
               <div class="ui-doc__text">The offsite is on for October. We <mark class="ui-doc__mark is-on">send the budget to Ilse by Friday</mark> before anything is booked.</div>
               <div class="ui-doc__text">Hiring: post the designer role this week and <mark class="ui-doc__mark" data-kind="Action item" data-msg="Book the offsite venue. Due Monday." data-where="Added to Tasks">book the offsite venue by Monday</mark>.</div>
-              <div class="ui-doc__text">The second candidate asks for a four-day week. Ask legal how that changes the contract.</div>
-              <div class="ui-doc__text">Budget lines to confirm: venue, travel for six people, two team dinners and a working day on site.</div>
-              <div class="ui-doc__text">Open question: whether Lisbon or Porto is easier to reach for the people flying in from Berlin.</div>
-              <div class="ui-doc__text">Follow-ups: share the agenda with the team, collect dietary needs and book rooms once the venue is confirmed.</div>
+              <div class="ui-doc__text">Open question: confirm whether Lisbon or Porto is easier to reach for teammates flying from Berlin.</div>
             </article>
             <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
               <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Action item</span></div>
@@ -260,13 +378,13 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="features-h">What Memora does with a note. <span class="muted">Summarize, find, share and act.</span></h2>
+          <h2 id="features-h">Features for every note. <span class="muted">Summarize, extract, search and share.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6" id="summaries">
             <h3>Writes a summary in four styles</h3>
-            <p>Pick executive, bullets, action plan or TL;DR. Memora also suggests a title for the note.</p>
-            <div class="panel">
+            <p>Pick executive, bullets, action plan or TL;DR. Memora suggests a title.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="21" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0,"calm":0.45,"calmY":0.85}'>
               <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px" data-ui-loop>
                 <div class="ui ui-panel ui-toggles" data-ui="toggles">
                   <div class="ui-head">
@@ -286,26 +404,10 @@
             </div>
           </article>
           <article class="card card--row card--open span-6" id="actions">
-            <h3>Turns each note's action items into tasks</h3>
-            <p>Memora lists each action item with its owner and due date. You add the ones you want.</p>
-            <div class="panel">
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:48px;--ay-sm:16px">
-                <div class="ui ui-panel ui-checks" data-ui="checklist">
-                  <div class="ui-checks__head">
-                    <div class="ui-title">Action items found</div>
-                    <span class="ui-spacer"></span>
-                    <div class="ui-meta" data-checks-count>2 of 5</div>
-                  </div>
-                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
-                  <ul class="ui-checks__list">
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Send the budget to Ilse, Fri</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Book the offsite venue, Mon</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Post the designer role</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Reply to two candidates</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Ask legal about the contract</span></li>
-                  </ul>
-                </div>
-              </div></div>
+            <h3>Turns one note into parallel outputs</h3>
+            <p>Memora extracts a title, four summary styles and dated tasks.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="22" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0,"calm":0.5,"calmY":0.5}'>
+              <div class="dg" data-diagram='{"layout":"lanes","motion":{"pulse":"none"},"alt":"One saved note flows through Memora to suggest a title, build four summary styles and extract tasks.","input":{"label":"Note saved","icon":"ui:file-text","sub":"Q3 planning"},"core":{"label":"Memora","icon":"ui:sparkles"},"lanes":[{"label":"Title suggested","icon":"ui:pen-line","done":true,"sub":"One click"},{"label":"Summary ready","icon":"ui:list","done":true,"sub":"4 styles"},{"label":"Tasks extracted","icon":"ui:check","done":true,"sub":"Owner & due"}]}'></div>
             </div>
           </article>
         </div>
@@ -313,9 +415,9 @@
       <div class="grid">
         <article class="card card--row card--open span-6" id="search">
           <h3>Searches every note at once</h3>
-          <p>Full-text search finds a phrase inside any note. Press Ctrl or Cmd+K to search from any page.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:56px;--ay-sm:16px">
+          <p>Full-text search across folders and tags with Ctrl or Cmd+K.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="23" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0,"calm":0.45,"calmY":0.85}'>
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:44px;--ay-sm:16px">
               <div class="ui ui-panel ui-search" data-ui="search">
                 <div class="ui-search__field">
                   <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
@@ -328,7 +430,6 @@
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>Budget</b> review with <b>Ilse</b></span><span class="ui-search__m">Work</span></li>
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t">Lisbon trip <b>budget</b></span><span class="ui-search__m">Personal</span></li>
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t">Q4 <b>budget</b> draft</span><span class="ui-search__m">Work</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t">Call with <b>Ilse</b>, notes</span><span class="ui-search__m">Work</span></li>
                 </ul>
                 <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
               </div>
@@ -337,8 +438,8 @@
         </article>
         <article class="card card--row card--open span-6" id="sharing">
           <h3>Shares a note with one link</h3>
-          <p>Choose view, comment or edit access, and set an expiry date if the link should stop working.</p>
-          <div class="panel">
+          <p>Send view, comment or edit links with an optional expiry date.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="24" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"speed":0,"calm":0.45,"calmY":0.85}'>
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:40px;--ay-sm:16px">
               <div class="ui ui-notify" data-ui="notify">
                 <ul class="ui-notify__list" data-notify-list>
@@ -346,7 +447,6 @@
                   <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Link opened, view only<time>6m</time></span><span class="ui-note__body">Q3 planning meeting</span></span></li>
                   <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="5">SK</span><span class="ui-note__text"><span class="ui-note__title">Sam saved an edit<time>12m</time></span><span class="ui-note__body">Link expires on Friday</span></span></li>
                   <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Link opened, view only<time>1h</time></span><span class="ui-note__body">Weekly review</span></span></li>
-                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">IL</span><span class="ui-note__text"><span class="ui-note__title">Ilse commented<time>2h</time></span><span class="ui-note__body">Looks good to me</span></span></li>
                 </ul>
               </div>
             </div></div>
@@ -356,56 +456,83 @@
     </div>
   </section>
 
-  <section class="section ground-surface" id="history" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="history-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="history-h">Every note edit is saved as a version</h2>
-          <p class="t-lead">Memora keeps a snapshot each time the title or the text changes. Open the history and roll the note back to any earlier version.</p>
-          <a class="link" href="#faq">Read the questions</a>
-        </div>
-        <div class="frame frame--split span-6 start-7" role="img" aria-label="Memora's version history for Q3 planning meeting, with version 9 current and older versions ready to restore">
-          <div class="stage stage--fade-br">
-            <div class="at-corner to-edge wide" style="--ax:40px;--ay:48px;--w:600px">
-              <div class="ui ui-panel ui-win" data-ui="window" data-open="Restore" data-work="Restoring" data-done="Restored">
+  <section class="section ground-surface" id="workflow" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="workflow-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="workflow-h">Workflow from note to task</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Write in rich text or import Markdown</h3>
+            <p>Format headings, lists, quotes and code blocks, or import existing Markdown and plain-text notes.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui pc-shot" role="img" aria-label="Rich-text editor with Markdown, HTML, JSON and plain-text export options">
+                <div class="pc-shot__bar"><strong>Q3 planning meeting</strong><span>Work / Draft</span></div>
+                <p class="pc-shot__line">Format headings, checklists, quotes and code blocks, or import Markdown files straight into your notebook.</p>
+                <div class="pc-shot__chips">
+                  <span class="pc-shot__chip is-on">Markdown</span>
+                  <span class="pc-shot__chip">HTML</span>
+                  <span class="pc-shot__chip">JSON</span>
+                  <span class="pc-shot__chip">Plain text</span>
+                </div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Extract titles, summaries and tasks</h3>
+            <p>Generate a title, choose a summary style, and approve extracted action items with owner and due date.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui ui-panel ui-checks" data-ui="checklist" role="img" aria-label="Checklist showing five extracted action items from Q3 planning">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Action items found</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>2 of 5</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Send the budget to Ilse, Fri</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Book the offsite venue, Mon</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Post the designer role</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Reply to two candidates</span></li>
+                </ul>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Version history restores any note</h3>
+            <p>Every change to a title or body saves a snapshot so you can compare edits and roll back in one click.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui ui-panel ui-win" data-ui="window" data-open="Restore" data-work="Restoring" data-done="Restored" role="img" aria-label="Version history panel showing Version 9 current and earlier snapshots ready to restore">
                 <div class="ui-win__bar">
                   <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="14 14 36 36"><path d="M32 15C32 23 25 30 17 32c8 2 15 9 15 17 0-8 7-15 15-17-8-2-15-9-15-17z"/></svg>Q3 planning meeting <i>/</i> <b>History</b></span>
+                  <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="14 14 36 36"><path d="M32 15C32 23 25 30 17 32c8 2 15 9 15 17 0-8 7-15 15-17-8-2-15-9-15-17z"/></svg>Q3 planning <i>/</i> <b>History</b></span>
                   <span class="ui-spacer"></span>
                 </div>
                 <div class="ui-win__body">
-                  <nav class="ui-win__side" aria-hidden="true">
-                    <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Versions<em>9</em></span>
-                    <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Restored<em>1</em></span>
-                    <span class="ui-win__label">Note</span>
-                    <span class="ui-win__nav"><span class="ui-win__hash">#</span>Work</span>
-                  </nav>
                   <div class="ui-win__main">
                     <div class="ui-win__cols" aria-hidden="true"><span>Version</span><span>Change</span><span>State</span><span>Saved</span></div>
                     <ul class="ui-win__rows">
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">9</span><span class="ui-win__who">Version 9</span><span class="ui-win__sub">Added the budget deadline</span><span class="ui-win__st is-done" data-st>Current</span><span class="ui-win__age">now</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">8</span><span class="ui-win__who">Version 8</span><span class="ui-win__sub">New title for the note</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">2h</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">7</span><span class="ui-win__who">Version 7</span><span class="ui-win__sub">Added the hiring section</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">1d</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">6</span><span class="ui-win__who">Version 6</span><span class="ui-win__sub">Cut the venue shortlist</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">1d</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">5</span><span class="ui-win__who">Version 5</span><span class="ui-win__sub">Rewrote the intro</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">2d</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">4</span><span class="ui-win__who">Version 4</span><span class="ui-win__sub">First draft of the agenda</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">3d</span></li>
-                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">3</span><span class="ui-win__who">Version 3</span><span class="ui-win__sub">Added the meeting notes</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">4d</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">9</span><span class="ui-win__who">Version 9</span><span class="ui-win__sub">Added budget deadline</span><span class="ui-win__st is-done" data-st>Current</span><span class="ui-win__age">now</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">8</span><span class="ui-win__who">Version 8</span><span class="ui-win__sub">Updated note title</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">2h</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">7</span><span class="ui-win__who">Version 7</span><span class="ui-win__sub">Added hiring notes</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">1d</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">6</span><span class="ui-win__who">Version 6</span><span class="ui-win__sub">Venue shortlist</span><span class="ui-win__st" data-st>Restore</span><span class="ui-win__age">2d</span></li>
                     </ul>
                   </div>
                 </div>
               </div>
-            </div>
-            </div>
-          </div>
-        </div>
+            </figure>
+          </li>
+        </ol>
       </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
   </section>
 
-  <section class="section ground-brand" id="faq" aria-labelledby="faq-h">
+  <section class="section" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="grid fill">
-        <div class="span-6 stack-4">
+        <div class="span-5 stack-4">
           <h2 id="faq-h">Questions</h2>
+          <p class="t-lead">Export formats, sharing permissions, trash recovery and keyboard shortcuts.</p>
           <div class="ic-files" role="img" aria-label="Export formats: Markdown, HTML, JSON and plain text">
             <span class="ic-tile ic-tile--56"><img class="ic ic-40" src="assets/icons/md.svg" alt="" width="40" height="40"></span>
             <span class="ic-tile ic-tile--56"><img class="ic ic-40" src="assets/icons/html.svg" alt="" width="40" height="40"></span>
@@ -414,11 +541,11 @@
           </div>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Can I export my notes?</h3><p>Yes. Export any note as Markdown, plain text, HTML or JSON.</p></div>
-          <div class="faq__item"><h3>Can I import notes I already have?</h3><p>Yes. Import Markdown or plain-text files.</p></div>
-          <div class="faq__item"><h3>Who can open a shared note?</h3><p>Only people with the link. You choose view, comment or edit access, and an expiry date.</p></div>
-          <div class="faq__item"><h3>What happens when I delete a note?</h3><p>It moves to Trash, and you can restore it from there.</p></div>
-          <div class="faq__item"><h3>How do I capture a note quickly?</h3><p>Press Ctrl or Cmd+Shift+N. Ctrl or Cmd+K searches and jumps to any note.</p></div>
+          <div class="faq__item"><h3>Which note formats can I export?</h3><p>Export any note as Markdown, HTML, JSON or plain text.</p></div>
+          <div class="faq__item"><h3>Can I import existing notes?</h3><p>Yes. Import Markdown or plain-text files into any folder.</p></div>
+          <div class="faq__item"><h3>How does note sharing work?</h3><p>Share a link with view, comment or edit access and an optional expiry date.</p></div>
+          <div class="faq__item"><h3>Can I recover deleted notes?</h3><p>Deleted notes move to Trash so you can restore them anytime.</p></div>
+          <div class="faq__item"><h3>What are Memora's keyboard shortcuts?</h3><p>Press Ctrl or Cmd+Shift+N to capture, and Ctrl or Cmd+K to search.</p></div>
         </div>
       </div>
     </div>
@@ -427,22 +554,22 @@
 
 <footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
   <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Start taking notes</h2><p class="t-lead">Create an account and write your first note.</p></div>
-        <a class="btn btn--primary" href="/sign-up">Start taking notes<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Start taking notes <span class="hl">today</span></h2>
+        <p class="t-lead">Create an account, write your first note, and turn its action items into tasks.</p>
       </div>
-      <p class="close__word" aria-hidden="true">Memora</p>
+      <a class="btn btn--primary btn--xl btn--wide" href="/sign-up">Start taking notes</a>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
           <a class="nav__logo" href="#top"><img class="logo-img" src="logo.svg" width="28" height="28" alt="">Memora</a>
-          <p class="footer__lede">Notes with summaries and tasks built in.</p>
+          <p class="footer__lede">AI notes workspace with summaries, versions and tasks.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>Product</h3><ul><li><a href="#app">Notes window</a></li><li><a href="#history">Versions</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#summaries">Summaries</a></li><li><a href="#actions">Action items</a></li><li><a href="#search">Search</a></li><li><a href="#sharing">Sharing</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li><li><a href="/sign-in">Sign in</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>Workspace</h3><ul><li><a href="#app">One window</a></li><li><a href="#workflow">Workflow</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#summaries">Summaries</a></li><li><a href="#actions">Note to tasks</a></li><li><a href="#search">Search</a></li><li><a href="#sharing">Sharing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="#faq">Questions</a></li><li><a href="/sign-in">Sign in</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Memora</span>
@@ -455,5 +582,22 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+<script>
+  (() => {
+    const links = [...document.querySelectorAll('.nav__links .nav__link[href^="#"]')];
+    const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    const set = id => links.forEach(a => {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    const io = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) set(visible.target.id);
+    }, { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] });
+    sections.forEach(s => io.observe(s));
+  })();
+</script>
 </body>
 </html>
