@@ -8,6 +8,18 @@ export interface User {
   email: string;
   name: string;
   createdAt?: string;
+  onboardedAt?: string | null;
+  preferences?: {
+    useCases?: string[];
+    aiSummaries?: boolean;
+    defaultView?: 'cards' | 'list';
+  };
+}
+
+export interface ProfileUpdate {
+  name?: string;
+  onboarded?: boolean;
+  preferences?: NonNullable<User['preferences']>;
 }
 
 interface AuthContextType {
@@ -17,6 +29,7 @@ interface AuthContextType {
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateProfile: (update: ProfileUpdate) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -56,6 +69,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user);
   };
 
+  const updateProfile = async (update: ProfileUpdate) => {
+    const data = await apiFetch<{ user: User }>('/api/v1/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify(update),
+    });
+    setUser(data.user);
+  };
+
   const logout = async () => {
     try {
       await apiFetch('/api/v1/auth/logout', { method: 'POST' });
@@ -65,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, isLoading, login, register, logout, refreshUser, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

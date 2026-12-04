@@ -68,9 +68,16 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1">
+            <div className="flex items-center justify-between">
             <label className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
               Password
             </label>
+            {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
+              <Link href="/sign-in" className="text-xs font-medium text-neutral-500 hover:text-black hover:underline">
+                Forgot password?
+              </Link>
+            )}
+            </div>
             <div className="relative">
               <Lock className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
               <input

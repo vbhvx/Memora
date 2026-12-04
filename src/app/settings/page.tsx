@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { useToast } from '@/components/ui/Toast';
 import {
   User as UserIcon,
   Shield,
@@ -14,8 +15,37 @@ import {
 } from 'lucide-react';
 
 export default function SettingsPage() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, updateProfile } = useAuth();
   const router = useRouter();
+  const toast = useToast();
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  React.useEffect(() => {
+    if (user) setName(user.name);
+  }, [user]);
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await updateProfile({ name: name.trim() });
+      toast.success('Profile saved.');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const setPreference = async (preferences: NonNullable<typeof user>['preferences']) => {
+    try {
+      await updateProfile({ preferences });
+      toast.success('Preference saved.');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not save your preference.');
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -42,16 +72,64 @@ export default function SettingsPage() {
             <UserIcon className="h-4 w-4 text-neutral-900" />
             <span>Profile Details</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <form onSubmit={saveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <label className="block">
+              <span className="text-neutral-400 block mb-1">Full Name</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={100}
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold text-neutral-900 focus:outline-none focus:ring-1 focus:ring-black"
+              />
+            </label>
             <div>
-              <span className="text-neutral-400 block mb-0.5">Full Name</span>
-              <span className="font-semibold text-neutral-900 text-sm">{user.name}</span>
+              <span className="text-neutral-400 block mb-1">Email Address</span>
+              <span className="block py-2 font-semibold text-neutral-900 text-sm">{user.email}</span>
             </div>
-            <div>
-              <span className="text-neutral-400 block mb-0.5">Email Address</span>
-              <span className="font-semibold text-neutral-900 text-sm">{user.email}</span>
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                disabled={saving || !name.trim() || name.trim() === user.name}
+                className="rounded-lg bg-black px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+              >
+                {saving ? 'Saving...' : 'Save profile'}
+              </button>
             </div>
-          </div>
+          </form>
+        </div>
+
+        {/* Preferences */}
+        <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-xs space-y-4">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-neutral-900" />
+            <span>Preferences</span>
+          </h2>
+          <label className="flex items-center justify-between gap-4 text-xs">
+            <span>
+              <span className="block text-sm font-semibold text-neutral-900">Offer AI summaries</span>
+              <span className="block text-neutral-500">Summaries and task extraction, only when you ask.</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={user.preferences?.aiSummaries ?? true}
+              onChange={(e) => setPreference({ aiSummaries: e.target.checked })}
+              className="h-4 w-4 accent-black"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-4 text-xs">
+            <span>
+              <span className="block text-sm font-semibold text-neutral-900">Default notes view</span>
+              <span className="block text-neutral-500">How your notes list opens.</span>
+            </span>
+            <select
+              value={user.preferences?.defaultView ?? 'cards'}
+              onChange={(e) => setPreference({ defaultView: e.target.value as 'cards' | 'list' })}
+              className="rounded-lg border border-neutral-300 px-2 py-1.5 text-xs"
+            >
+              <option value="cards">Cards</option>
+              <option value="list">List</option>
+            </select>
+          </label>
         </div>
 
         {/* Privacy & AI Processing Notice */}

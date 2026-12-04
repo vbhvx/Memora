@@ -124,3 +124,15 @@ export const searchQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(100).optional(),
+  onboarded: z.boolean().optional(),
+  preferences: z
+    .object({
+      useCases: z.array(z.enum(['meetings', 'study', 'work', 'personal', 'ideas'])).max(5).optional(),
+      aiSummaries: z.boolean().optional(),
+      defaultView: z.enum(['cards', 'list']).optional(),
+    })
+    .optional(),
+});

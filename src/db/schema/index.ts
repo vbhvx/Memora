@@ -3,6 +3,7 @@ import {
   text,
   timestamp,
   boolean,
+  jsonb,
   integer,
   primaryKey,
   index,
@@ -10,12 +11,20 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 
+export interface UserPreferences {
+  useCases?: string[];
+  aiSummaries?: boolean;
+  defaultView?: 'cards' | 'list';
+}
+
 // 1. Users
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   passwordHash: text('password_hash').notNull().default('clerk_managed'),
+  onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+  preferences: jsonb('preferences').$type<UserPreferences>().notNull().default({}),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

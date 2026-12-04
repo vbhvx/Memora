@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { ClerkProvider } from '@clerk/nextjs';
+import { ToastProvider } from '@/components/ui/Toast';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -39,7 +40,9 @@ export default function RootLayout({
   const bodyContent = (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50 text-slate-900`}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -6,11 +6,13 @@ import { useAuth } from '@/context/AuthContext';
 import { AppShell } from '@/components/layout/AppShell';
 import { NoteEditor, NoteData } from '@/components/notes/NoteEditor';
 import { apiFetch } from '@/lib/api-client';
+import { useToast } from '@/components/ui/Toast';
 
 export default function NoteDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { user, isLoading } = useAuth();
+  const toast = useToast();
   const [note, setNote] = useState<NoteData | null>(null);
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,9 +44,10 @@ export default function NoteDetailPage() {
     if (!confirm('Are you sure you want to delete this note?')) return;
     try {
       await apiFetch(`/api/v1/notes/${noteId}`, { method: 'DELETE' });
+      toast.success('Note moved to Trash. You can restore it from there.');
       router.push('/notes');
     } catch (err: any) {
-      alert(`Delete failed: ${err.message}`);
+      toast.error(`Delete failed: ${err.message}`);
     }
   };
 

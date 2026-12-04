@@ -7,6 +7,7 @@ import StarterKit from '@tiptap/starter-kit';
 import LinkExtension from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
 import { apiFetch, ClientApiError } from '@/lib/api-client';
+import { useAuth } from '@/context/AuthContext';
 import {
   Bold,
   Italic,
@@ -63,6 +64,7 @@ interface NoteEditorProps {
 }
 
 export function NoteEditor({ initialNote, onDelete }: NoteEditorProps) {
+  const { user } = useAuth();
   const [note, setNote] = useState<NoteData>(initialNote);
   const [title, setTitle] = useState(initialNote.title);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
@@ -641,7 +643,11 @@ export function NoteEditor({ initialNote, onDelete }: NoteEditorProps) {
         >
           Suggest Title
         </button>
-        <div className="inline-flex items-center rounded bg-white border border-neutral-300 shadow-xs overflow-hidden">
+        <div
+          className={`items-center rounded bg-white border border-neutral-300 shadow-xs overflow-hidden ${
+            user?.preferences?.aiSummaries === false ? 'hidden' : 'inline-flex'
+          }`}
+        >
           <button
             onClick={handleAiSummarize}
             disabled={isAiLoading}

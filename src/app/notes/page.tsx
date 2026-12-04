@@ -210,7 +210,11 @@ function NotesListContent() {
       {loading ? (
         <div className="py-12 text-center text-neutral-400 text-sm">Loading notes...</div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            user?.preferences?.defaultView === 'list' ? '' : 'sm:grid-cols-2 md:grid-cols-3'
+          }`}
+        >
           {notes.map((note) => {
             const isSelected = selectedIds.includes(note.id);
 
